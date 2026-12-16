@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Loja e crafting</title>
+<meta name="claude:search" content="Calculadora de estilo vintage, em tons de madeira e vinho, para jogadores de um servidor de jogo. Tem dois separadores: Vender, com preços e total, e Craftar, com os ingredientes necessários. Clica num item para aumentar a quantidade e vê o resumo ao lado. Parecido com um carrinho de compras ou uma calculadora de receitas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English&family=Libre+Baskerville:wght@400;700&family=Playfair+Display:wght@700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#4a3426;--head:#f6f1e7;--card:#f6f1e7;--ink:#1b1512;--mute:#6d655e;--line:#c9bfae;--accent:#6e1423;--accent-ink:#f6f1e7;--soft:#e9e0d0;--onbg:#e0d6c6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1712;--head:#efe8dc;--card:#2b2320;--ink:#efe8dc;--mute:#a39a90;--line:#4a3f38;--accent:#9b2335;--accent-ink:#fff;--soft:#382d28;--onbg:#b9afa2;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1f1712;--head:#efe8dc;--card:#2b2320;--ink:#efe8dc;--mute:#a39a90;--line:#4a3f38;--accent:#9b2335;--accent-ink:#fff;--soft:#382d28;--onbg:#b9afa2;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 46px);color:var(--ink);font-family:"Libre Baskerville",Georgia,"Times New Roman",serif;line-height:1.5}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(circle at 50% 50%,rgba(246,241,231,.1),transparent 55%),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.5) 100%),repeating-linear-gradient(45deg,rgba(110,20,35,.08) 0 2px,transparent 2px 30px),repeating-linear-gradient(-45deg,rgba(246,241,231,.03) 0 2px,transparent 2px 30px);background-size:auto,auto,42.43px 42.43px,42.43px 42.43px}
+@keyframes glow{from{background-position:0% 0%,0 0,0 0,0 0}to{background-position:100% 100%,0 0,0 0,0 0}}
+body::after{content:"";position:fixed;inset:-80px;z-index:-1;pointer-events:none;opacity:.18;background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.2 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-30px,20px)}40%{transform:translate(25px,-35px)}60%{transform:translate(-20px,-15px)}80%{transform:translate(35px,30px)}100%{transform:translate(0,0)}}
+@media (prefers-reduced-motion:reduce){body::before,body::after{animation:none}}
+main{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+h1{font-family:"Playfair Display",Georgia,serif;font-size:2.1rem;font-weight:900;margin:0 0 16px;text-align:center;color:var(--head);letter-spacing:.02em;padding-bottom:10px;border-bottom:4px double var(--onbg)}
+h2,h3,.name{font-family:"Playfair Display",Georgia,serif}
+.banner{background:var(--accent);color:#f6f1e7;border:3px double #f6f1e7;outline:3px solid #1b1512;border-radius:3px;display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:14px 22px;margin:3px 3px 22px;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+.banner h1{font-family:"IM Fell English",Georgia,serif;font-size:2.4rem;font-weight:400;line-height:1.1;margin:0;padding:0;border:0;color:#f6f1e7;letter-spacing:.06em}
+.banner p{margin:4px 0 0;font-size:.85rem;font-style:italic;letter-spacing:.12em;color:#e8dccb}
+.tabs{display:flex;gap:8px}
+.banner .tabs button{flex:none;min-width:110px;height:44px;background:transparent;color:#f6f1e7;border-color:rgba(246,241,231,.55)}
+.banner .tabs button[aria-selected="true"]{background:#f6f1e7;color:#6e1423;border-color:#f6f1e7}
+@media(max-width:720px){.banner .tabs{width:100%}.banner .tabs button{flex:1;min-width:0}}
+#cards,#bcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.tabs button{flex:1;height:46px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:3px;font:inherit;font-weight:700;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:#1b1512}
+.grid{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.hint{color:var(--onbg);font-size:.88rem;font-style:italic;margin:0 0 10px}
+.card{display:grid;grid-template-columns:1fr auto;align-items:center;position:relative;background:var(--card);border:3px double var(--mute);border-radius:3px;padding:16px;margin:0;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.card:active{background:var(--soft)}
+.card .name{grid-column:1;grid-row:1;font-weight:700;font-size:1.15rem}
+.card .rec{grid-column:1;grid-row:2;color:var(--mute);font-size:.84rem;margin-top:2px}
+.badge{position:absolute;top:-10px;right:-8px;min-width:34px;height:30px;padding:0 8px;border-radius:3px;background:var(--accent);color:var(--accent-ink);font-weight:700;display:none;align-items:center;justify-content:center}
+.card.on{border-color:var(--accent)}
+.card.on .badge{display:flex}
+.pr{display:flex;align-items:baseline;gap:2px;grid-column:2;grid-row:1/span 2;align-self:center;margin-left:14px;padding-left:14px;border-left:1px dotted var(--mute)}.cur{font-family:"IM Fell English",Georgia,serif;font-size:.9rem;color:var(--ink)}
+.pr input[readonly]{cursor:default}
+.side{display:flex;flex-direction:column;gap:16px;min-width:0}
+.calc{background:var(--card);border:3px double var(--mute);border-radius:3px;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.disp{background:#1b1512;color:#f6f1e7;border-radius:2px;padding:10px 14px;text-align:right;margin-bottom:12px;min-height:88px;overflow:hidden}
+.disp .expr{font-size:.85rem;color:#b9afa2;min-height:1.4em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.disp .res{font-family:"IM Fell English",Georgia,serif;font-size:2.4rem;line-height:1.2;white-space:nowrap}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys button{height:50px;border:2px solid var(--mute);border-radius:3px;background:var(--soft);color:var(--ink);font-family:"IM Fell English",Georgia,serif;font-size:1.5rem;cursor:pointer;touch-action:manipulation}
+.keys button:active{filter:brightness(.9)}
+.keys .fn{background:var(--card)}
+.keys .op{background:var(--accent);color:var(--accent-ink);border-color:#1b1512}
+.keys .eq{background:#1b1512;color:#f6f1e7;border-color:#1b1512}
+.pr .bp{font-family:"IM Fell English",Georgia,serif;font-size:1.05rem}
+.pr input{width:40px;border:0;padding:0;font-family:"IM Fell English",Georgia,serif;font-size:1.05rem;font-weight:400;font-style:normal;text-align:right;background:transparent;color:var(--ink);-moz-appearance:textfield;appearance:textfield}.pr input::-webkit-inner-spin-button,.pr input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+aside{background:var(--card);border:3px double var(--mute);border-radius:3px;padding:14px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+aside h2{font-size:1.2rem;margin:0 0 8px;padding-bottom:6px;border-bottom:1px solid var(--mute)}
+aside h3{font-size:1rem;margin:16px 0 6px}
+.line{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dotted var(--mute)}
+.line:last-child{border-bottom:0}
+.line .t{flex:1;min-width:0}
+.line input{width:56px;height:36px;border:1px solid var(--mute);border-radius:2px;text-align:center;font:inherit;font-weight:700;background:var(--card);color:var(--ink)}
+.line .x{width:36px;height:36px;border:1px solid var(--mute);border-radius:2px;background:var(--soft);color:var(--ink);cursor:pointer;font-size:1rem}
+.line .v{font-weight:700;white-space:nowrap}
+.tot{display:flex;justify-content:space-between;align-items:center;background:var(--accent);color:var(--accent-ink);border-radius:3px;padding:12px 14px;margin-top:12px;border:2px solid #1b1512}
+.tot b{font-family:"Playfair Display",Georgia,serif;font-size:1.5rem}
+.ptabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}.pt{min-height:38px;padding:0 10px;border:2px solid var(--mute);background:var(--card);color:var(--ink);border-radius:3px;font:inherit;font-size:.85rem;font-weight:700;cursor:pointer}.pt[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:#1b1512}.warn{margin:6px 0;padding:8px 10px;background:var(--soft);border-left:4px solid var(--accent);font-size:.85rem}
+.line .p{min-width:52px;text-align:right;color:var(--mute);font-size:.85rem}
+.empty,.note{color:var(--mute);font-size:.88rem;font-style:italic}
+.reset{margin-top:12px;width:100%;height:44px;border:2px solid var(--mute);background:var(--card);color:var(--ink);border-radius:3px;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,.card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<header class="banner"><div class="brand"><h1>Al Dente</h1><p>Calculadora</p></div>
+<div class="tabs" role="tablist">
+<button type="button" role="tab" id="t-sell" aria-selected="true">Vender</button>
+<button type="button" role="tab" id="t-craft" aria-selected="false">Craftar</button>
+<button type="button" role="tab" id="t-buy" aria-selected="false">Comprar</button>
+</div>
+</header>
+<div class="grid">
+<section>
+<p class="hint" id="hint"></p>
+<div id="cards"></div>
+<div id="bcards"></div>
+</section>
+<div class="side">
+<div id="calc" class="calc" style="display:none"><div class="disp"><div class="expr" id="cexpr"> </div><div class="res" id="cres">0</div></div><div class="keys" id="ckeys"></div></div>
+<aside id="panel"></aside>
+</div>
+</div>
+</main>
+<script>
+var ITEMS=[
+{n:"Bacalhau à Brás",p:48,r:{"Filé de Peixe":1,"Limão":1,"Óleo de Cozinha":2,"Sal de Cozinha":2,"Batata":2,"Bacalhau":1}},
+{n:"Kima",p:59,r:{"Açúcar":1,"Maracujá":1,"Gelo":1,"Água":1,"Xarope":1}},
+{n:"Maracujá",p:null,r:{"Limão":1,"Xarope":1}},
+{n:"Bacalhau",p:null,r:{"Filé de Peixe":1}}
+];
+var active=0,DEP={0:3,1:2},LIM=500,PRICES={"Açúcar":2,"Filé de Peixe":7,"Limão":2,"Óleo de Cozinha":2,"Sal de Cozinha":2,"Batata":2,"Gelo":2,"Água":2,"Xarope":2},mode="sell",Q={sell:[0,0,0,0],craft:[0,0,0,0],buy:Object.keys(PRICES).map(function(){return 0}),calc:[]};
+var fmt=function(n){return n.toLocaleString("pt-PT")+" $"};
+var nf=function(n){return n.toLocaleString("pt-PT")};
+var cards=document.getElementById("cards"),panel=document.getElementById("panel");
+ITEMS.forEach(function(it,i){
+var d=document.createElement("div");d.className="card";d.tabIndex=0;d.setAttribute("role","button");d.dataset.i=i;
+var rec=Object.keys(it.r).map(function(k){return it.r[k]+"x "+k}).join(", ");
+d.innerHTML='<div class="name">'+it.n+'</div><span class="badge" id="b'+i+'"></span>'+
+'<div class="rec" id="r'+i+'"></div>'+
+'<label class="pr" id="pw'+i+'" aria-label="Preço"><input type="number" min="0" step="any" inputmode="decimal" readonly tabindex="-1" title="Preço bloqueado" id="p'+i+'" value="'+(it.p===null?"":it.p)+'" placeholder="—"><b class="cur">$</b></label>';
+d.querySelector(".rec").dataset.rec=rec;
+cards.appendChild(d);
+});
+var ING=Object.keys(PRICES),bcards=document.getElementById("bcards");
+ING.forEach(function(k,j){
+var d=document.createElement("div");d.className="card";d.tabIndex=0;d.setAttribute("role","button");d.dataset.j=j;
+d.innerHTML='<div class="name">'+k+'</div><span class="badge" id="bb'+j+'"></span><label class="pr" aria-label="Preço"><span class="bp">'+PRICES[k]+'</span><b class="cur">$</b></label>';
+bcards.appendChild(d);
+});
+function bbump(j,n){Q.buy[j]=Math.max(0,Q.buy[j]+n);render()}
+bcards.addEventListener("click",function(e){var c=e.target.closest(".card");if(c)bbump(+c.dataset.j,1)});
+bcards.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){var c=e.target.closest(".card");if(c){e.preventDefault();bbump(+c.dataset.j,1)}}});
+bcards.addEventListener("contextmenu",function(e){var c=e.target.closest(".card");if(c){e.preventDefault();bbump(+c.dataset.j,-1)}});
+var calcBox=document.getElementById("calc"),HIST=[],K={cur:"0",acc:null,op:null,fresh:false,err:false,expr:""};
+var KEYS=[["C","c","fn"],["⌫","b","fn"],["%","p","fn"],["÷","/","op"],["7","7"],["8","8"],["9","9"],["×","*","op"],["4","4"],["5","5"],["6","6"],["−","-","op"],["1","1"],["2","2"],["3","3"],["+","+","op"],["±","n","fn"],["0","0"],[",",".","fn"],["=","=","eq"]];
+var SYM={"+":"+","-":"−","*":"×","/":"÷"};
+KEYS.forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k[0];b.dataset.k=k[1];if(k[2])b.className=k[2];if(k[1]==="b")b.setAttribute("aria-label","Apagar");document.getElementById("ckeys").appendChild(b)});
+function cn(x){return String(parseFloat(x.toPrecision(12)))}
+function cshow(s){var neg=s.charAt(0)==="-",t=neg?s.slice(1):s,p=t.split("."),i=p[0].replace(/\B(?=(\d{3})+(?!\d))/g," ");return(neg?"-":"")+i+(p.length>1?","+p[1]:"")}
+function cupd(){var r=document.getElementById("cres"),t=K.err?"Erro":cshow(K.cur);r.textContent=t;r.style.fontSize=t.length>13?"1.6rem":t.length>10?"2rem":"2.4rem";document.getElementById("cexpr").textContent=K.expr||" "}
+function cop(a,b,o){return o==="+"?a+b:o==="-"?a-b:o==="*"?a*b:a/b}
+function cpress(k){
+if(K.err&&k!=="c")return;
+if(/^\d$/.test(k)){if(K.fresh){K.cur=k;K.fresh=false;if(!K.op)K.expr=""}else if(K.cur==="0")K.cur=k;else if(K.cur.replace("-","").replace(".","").length<15)K.cur+=k}
+else if(k==="."){if(K.fresh){K.cur="0.";K.fresh=false;if(!K.op)K.expr=""}else if(K.cur.indexOf(".")<0)K.cur+="."}
+else if(k==="c"){K={cur:"0",acc:null,op:null,fresh:false,err:false,expr:""}}
+else if(k==="b"){if(!K.fresh){K.cur=K.cur.slice(0,-1);if(K.cur===""||K.cur==="-")K.cur="0"}}
+else if(k==="n"){if(K.cur!=="0")K.cur=K.cur.charAt(0)==="-"?K.cur.slice(1):"-"+K.cur}
+else if(k==="p"){var v=parseFloat(K.cur);K.cur=cn(K.acc!==null&&(K.op==="+"||K.op==="-")?K.acc*v/100:v/100)}
+else if(k==="="){
+if(K.op&&K.acc!==null){var b=parseFloat(K.cur),r=cop(K.acc,b,K.op),ex=cshow(cn(K.acc))+" "+SYM[K.op]+" "+cshow(cn(b));
+K.expr=ex+" =";
+if(!isFinite(r)){K.err=true}else{r=parseFloat(r.toPrecision(12));HIST.push([ex,cshow(String(r))]);if(HIST.length>30)HIST.shift();K.cur=String(r);K.acc=null;K.op=null;K.fresh=true}
+}}
+else{
+if(K.op&&!K.fresh&&K.acc!==null){var r2=cop(K.acc,parseFloat(K.cur),K.op);if(!isFinite(r2)){K.err=true;cupd();return}K.acc=parseFloat(r2.toPrecision(12));K.cur=String(K.acc)}else K.acc=parseFloat(K.cur);
+K.op=k;K.fresh=true;K.expr=cshow(cn(K.acc))+" "+SYM[k]}
+cupd();
+}
+document.getElementById("ckeys").addEventListener("click",function(e){var b=e.target.closest("button");if(b)cpress(b.dataset.k)});
+document.addEventListener("keydown",function(e){
+if(mode!=="buy"||e.target.closest(".card")||e.target.tagName==="INPUT"||e.ctrlKey||e.metaKey||e.altKey)return;
+var k=e.key,m=null;
+if(/^\d$/.test(k))m=k;else if(k===","||k===".")m=".";else if(k.length===1&&"+-*/".indexOf(k)>=0)m=k;else if(k==="Enter"||k==="=")m="=";else if(k==="Backspace")m="b";else if(k==="Escape")m="c";else if(k==="%")m="p";
+if(m===null)return;
+if(e.target.tagName==="BUTTON"&&k==="Enter")return;
+e.preventDefault();cpress(m);
+});
+cupd();
+function price(i){var v=parseFloat(document.getElementById("p"+i).value);return isNaN(v)||v<0?null:v}
+function bump(i,n){Q[mode][i]=Math.max(0,Q[mode][i]+n);render()}
+cards.addEventListener("click",function(e){
+if(e.target.closest(".pr"))return;
+var c=e.target.closest(".card");if(c)bump(+c.dataset.i,1);
+});
+cards.addEventListener("keydown",function(e){
+if(e.target.tagName==="INPUT")return;
+if(e.key==="Enter"||e.key===" "){var c=e.target.closest(".card");if(c){e.preventDefault();bump(+c.dataset.i,1)}}
+});
+cards.addEventListener("contextmenu",function(e){
+var c=e.target.closest(".card");if(c&&!e.target.closest(".pr")){e.preventDefault();bump(+c.dataset.i,-1)}
+});
+cards.addEventListener("input",render);
+function setTab(m){
+mode=m;
+document.getElementById("t-sell").setAttribute("aria-selected",m==="sell");
+document.getElementById("t-craft").setAttribute("aria-selected",m==="craft");
+document.getElementById("t-buy").setAttribute("aria-selected",m==="buy");
+render();
+}
+document.getElementById("t-sell").onclick=function(){setTab("sell")};
+document.getElementById("t-craft").onclick=function(){setTab("craft")};
+document.getElementById("t-buy").onclick=function(){setTab("buy")};
+panel.addEventListener("click",function(e){
+var pt=e.target.closest(".pt");if(pt){active=+pt.dataset.i;render();return}
+var x=e.target.closest(".x");
+if(x){Q[mode][+x.dataset.i]=0;render()}
+if(e.target.id==="reset"){Q[mode]=Q[mode].map(function(){return 0});render()}
+});
+panel.addEventListener("change",function(e){
+var t=e.target;if(t.dataset.i===undefined)return;
+var v=parseInt(t.value,10);Q[mode][+t.dataset.i]=isNaN(v)||v<0?0:v;render();
+});
+function base(i,n){var m={},it=ITEMS[i],d=DEP[i];Object.keys(it.r).forEach(function(k){if(d!==undefined&&k===ITEMS[d].n)return;m[k]=(m[k]||0)+it.r[k]*n});if(d!==undefined){var c=it.r[ITEMS[d].n]*n;Object.keys(ITEMS[d].r).forEach(function(k){m[k]=(m[k]||0)+ITEMS[d].r[k]*c})}return m}
+function maxQ(i){var m=base(i,1),mx=0;Object.keys(m).forEach(function(k){if(m[k]>mx)mx=m[k]});return Math.floor(LIM/mx)}
+function render(){
+var q=Q[mode],warns=[];
+if(mode==="buy")q.forEach(function(n,j){if(n>LIM){q[j]=LIM;warns.push("Limite de compra: "+LIM+" por ingrediente. "+ING[j]+" ajustado para "+LIM+".")}});
+if(mode==="craft")q.forEach(function(n,i){var mq=maxQ(i);if(n>mq){q[i]=mq;warns.push("Limite de compra: "+LIM+" por ingrediente. "+ITEMS[i].n+" ajustado para "+mq+".")}});
+document.getElementById("hint").textContent={sell:"Clica num item para juntar 1 à venda.",craft:"Clica num item para juntar 1 ao crafting.",buy:"Clica num ingrediente para juntar 1 à compra. Máximo de "+LIM+" de cada."}[mode]+" Clique direito (ou o ✕ ao lado) tira.";
+ITEMS.forEach(function(it,i){
+var c=cards.children[i];
+c.classList.toggle("on",q[i]>0);
+var b=document.getElementById("b"+i);b.textContent="×"+q[i];
+var r=document.getElementById("r"+i);
+r.textContent=mode==="craft"?"Para 1x: "+r.dataset.rec:"";
+r.style.display=mode==="craft"?"":"none";
+document.getElementById("pw"+i).style.display=mode==="sell"?"":"none";
+});
+cards.style.display=mode==="buy"?"none":"";bcards.style.display=mode==="buy"?"":"none";calcBox.style.display=mode==="buy"?"":"none";
+if(mode==="buy")ING.forEach(function(k,j){bcards.children[j].classList.toggle("on",q[j]>0);document.getElementById("bb"+j).textContent="×"+q[j]});
+var h="",any=q.some(function(n){return n>0});
+if(mode==="sell"){
+var total=0,miss=[];
+h+="<h2>Resumo da venda</h2>";
+if(!any)h+='<p class="empty">Ainda não escolheste nada.</p>';
+ITEMS.forEach(function(it,i){
+if(!q[i])return;
+var p=price(i),v;
+if(p===null){v="sem preço";miss.push(it.n)}else{v=fmt(q[i]*p);total+=q[i]*p}
+h+='<div class="line"><input type="number" min="0" step="1" inputmode="numeric" value="'+q[i]+'" data-i="'+i+'" aria-label="Quantidade '+it.n+'"><span class="t">'+it.n+'</span><span class="v">'+v+'</span><button class="x" type="button" data-i="'+i+'" aria-label="Tirar '+it.n+'">✕</button></div>';
+});
+h+='<div class="tot"><span>Total</span><b>'+fmt(total)+'</b></div>';
+if(miss.length)h+='<p class="note">Falta o preço de: '+miss.join(", ")+'.</p>';
+}else if(mode==="buy"){
+var tot=0,cnt=0;
+h+="<h2>Ingredientes a comprar</h2>";
+warns.forEach(function(w){h+='<p class="warn">'+w+'</p>'});
+if(!any)h+='<p class="empty">Ainda não escolheste nada.</p>';
+ING.forEach(function(k,j){
+if(!q[j])return;
+var c=q[j]*PRICES[k];tot+=c;cnt+=q[j];
+h+='<div class="line"><input type="number" min="0" step="1" inputmode="numeric" value="'+q[j]+'" data-i="'+j+'" aria-label="Quantidade '+k+'"><span class="t">'+k+'</span><span class="v">'+fmt(c)+'</span><button class="x" type="button" data-i="'+j+'" aria-label="Tirar '+k+'">✕</button></div>';
+});
+if(any)h+='<div class="tot"><span>Total de ingredientes</span><b>'+nf(cnt)+'</b></div><div class="tot"><span>Valor total</span><b>'+fmt(tot)+'</b></div>';
+}else{
+var sel=[];q.forEach(function(n,i){if(n>0)sel.push(i)});
+if(sel.length&&sel.indexOf(active)<0)active=sel[0];
+h+="<h2>Para craftar</h2>";
+warns.forEach(function(w){h+='<p class="warn">'+w+'</p>'});
+sel.forEach(function(i){
+var d=DEP[i];
+if(d!==undefined)h+='<p class="warn">É necessário craftar '+nf(q[i]*ITEMS[i].r[ITEMS[d].n])+'x '+ITEMS[d].n+' antes de cozinhar '+ITEMS[i].n+'.</p>';
+});
+if(!any)h+='<p class="empty">Ainda não escolheste nada.</p>';
+else{
+h+='<div class="ptabs" role="tablist">'+sel.map(function(i){return'<button type="button" role="tab" class="pt" data-i="'+i+'" aria-selected="'+(i===active)+'">'+ITEMS[i].n+' ×'+q[i]+'</button>'}).join("")+'</div>';
+var it=ITEMS[active],dp=DEP[active],dn=dp!==undefined?ITEMS[dp].n:null,cnt=0,cost=0,miss={};
+h+='<div class="line"><input type="number" min="0" step="1" inputmode="numeric" value="'+q[active]+'" data-i="'+active+'" aria-label="Quantidade '+it.n+'"><span class="t">'+it.n+'</span><button class="x" type="button" data-i="'+active+'" aria-label="Tirar '+it.n+'">✕</button></div>';
+var row=function(k,c,tag){
+var p=PRICES[k],v="";
+if(!tag){cnt+=c;if(p===undefined)miss[k]=1;else{cost+=c*p;v=fmt(c*p)}}
+return'<div class="line"><span class="t">'+k+(tag||"")+'</span><span class="v">'+nf(c)+'x</span><span class="p">'+v+'</span></div>';
+};
+h+="<h3>Ingredientes necessários</h3>";
+Object.keys(it.r).forEach(function(k){h+=row(k,it.r[k]*q[active],k===dn?' <i>(craftado)</i>':'')});
+if(dn){var m=it.r[dn]*q[active];h+='<h3>Para craftar '+nf(m)+'x '+dn+'</h3>';Object.keys(ITEMS[dp].r).forEach(function(k){h+=row(k,ITEMS[dp].r[k]*m)})}
+h+='<div class="tot"><span>Total de ingredientes</span><b>'+nf(cnt)+'</b></div>';
+h+='<div class="tot"><span>Custo a comprar</span><b>'+fmt(cost)+'</b></div>';
+var ms=Object.keys(miss);
+if(ms.length)h+='<p class="note">Falta o preço de: '+ms.join(", ")+'.</p>';
+}
+}
+if(any)h+='<button class="reset" id="reset" type="button">Limpar</button>';
+if(!panel.contains(document.activeElement)||document.activeElement.tagName!=="INPUT")panel.innerHTML=h;
+else panel.innerHTML=h;
+}
+render();
+</script>
+</body>
+</html>
